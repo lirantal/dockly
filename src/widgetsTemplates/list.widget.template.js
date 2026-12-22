@@ -22,6 +22,14 @@ class myWidget extends baseWidget(EventEmitter) {
     this.refreshList()
     this.focus()
 
+    let logRequest
+    const stopLogs = () => {
+      const stream = logRequest && logRequest.stream
+      logRequest = null
+      if (stream) stream.destroy()
+    }
+    this.widget.once('destroy', stopLogs)
+
     this.widget.on('select', (item, idx) => {
       // extract the first column out of the table row which is the item id
       const itemId = this.getItemId(item)
@@ -29,17 +37,28 @@ class myWidget extends baseWidget(EventEmitter) {
         return null
       }
 
-      // get logs for the items
+      // Docker follows logs until disconnected. Each selection owns its
+      // request, even if the same item is selected twice.
+      if (logRequest && logRequest.stream) this.clearItemLogs()
+      stopLogs()
+      const request = {}
+      logRequest = request
+
       this.getItemLogs(itemId, (err, stream) => {
         if (err) {
           return null
         }
-        // clear log box of previous logs
-        this.clearItemLogs()
+        if (logRequest !== request) {
+          // A newer selection was made while Docker was responding.
+          if (stream && stream.destroy) stream.destroy()
+          return
+        }
 
         let str
         if (stream && stream.pipe) {
+          request.stream = stream
           stream.on('data', (chunk) => {
+            if (logRequest !== request) return
             // toggle for alternating the colors
             this.toggleWidgetListColor = !this.toggleWidgetListColor
 
