@@ -21,7 +21,7 @@ class Util {
     if (config.containerFilters) {
       this.containerFilters = JSON.stringify(config.containerFilters.split('&').reduce((carry, filter) => {
         const separator = filter.indexOf('=')
-        if (separator === -1) {
+        if (separator <= 0) {
           throw new Error('Invalid container filter: expected key=value')
         }
         const key = filter.slice(0, separator)

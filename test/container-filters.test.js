@@ -23,3 +23,7 @@ test('listContainers preserves label values alongside other filters', () => {
 test('a filter without a separator is rejected before listing containers', () => {
   assert.throws(() => new DockerUtil({ containerFilters: 'status=running&label' }), /expected key=value/)
 })
+
+test('a filter with an empty key is rejected before listing containers', () => {
+  assert.throws(() => new DockerUtil({ containerFilters: '=running' }), /expected key=value/)
+})
