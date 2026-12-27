@@ -60,6 +60,8 @@ its format is in the x-www-form-urlencoded style and the filters you could apply
 
 Example: `--containerFilters="name=test&status=running"` to only show *running* container which name match *test*.
 
+Use `--containerFilters="label=color=blue"` to show only containers with the label `color` set to `blue`.
+
 # Docker Support
 
 ## Run from docker
