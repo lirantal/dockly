@@ -54,8 +54,8 @@ class myWidget extends baseWidget() {
       return
     }
 
+    const stack = []
     if (data.Containers !== 0) {
-      let stack = []
       if (data.ContainersRunning !== 0) {
         stack.push({
           percent: Math.round((data.ContainersRunning / data.Containers) * 100),
@@ -76,10 +76,10 @@ class myWidget extends baseWidget() {
           stroke: this.color['ContainersStopped']
         })
       }
-
-      this.widget.setStack(stack)
-      this.screen.render()
     }
+
+    this.widget.setStack(stack)
+    this.screen.render()
   }
 }
 
