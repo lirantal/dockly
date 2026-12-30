@@ -47,43 +47,29 @@ class myWidget extends baseWidget() {
       return
     }
 
-    if (!data.cpu_stats || !data.precpu_stats || !data.cpu_stats.cpu_usage ||
-      !data.precpu_stats.cpu_usage || !data.cpu_stats.cpu_usage.total_usage ||
-      !data.precpu_stats.cpu_usage.total_usage ||
-      !data.cpu_stats.system_cpu_usage || !data.precpu_stats.system_cpu_usage) {
-      return this.widget.setData({
-        titles: ['CPU', 'Memory'],
-        data: [
-          0,
-          0
-        ]
-      })
-    }
-
-    // Calculate CPU usage based on delta from previous measurement
-    let cpuUsageDelta = data.cpu_stats.cpu_usage.total_usage - data.precpu_stats.cpu_usage.total_usage
-    let systemUsageDelta = data.cpu_stats.system_cpu_usage - data.precpu_stats.system_cpu_usage
-    let cpuCoresAvail = data.cpu_stats.online_cpus ? data.cpu_stats.online_cpus : 1
-
+    // Memory can be available before Docker provides a previous CPU sample.
+    const cpu = data.cpu_stats || {}
+    const previous = data.precpu_stats || {}
+    const currentUsage = cpu.cpu_usage && cpu.cpu_usage.total_usage
+    const previousUsage = previous.cpu_usage && previous.cpu_usage.total_usage
+    const systemUsageDelta = cpu.system_cpu_usage - previous.system_cpu_usage
     let cpuUsagePercent = 0
-    if (systemUsageDelta > 0) {
-      cpuUsagePercent = (cpuUsageDelta / systemUsageDelta) * cpuCoresAvail * 100
+    if (previous.system_cpu_usage > 0 && systemUsageDelta > 0 &&
+      Number.isFinite(currentUsage) && Number.isFinite(previousUsage) && currentUsage > previousUsage) {
+      cpuUsagePercent = (currentUsage - previousUsage) / systemUsageDelta * (cpu.online_cpus || 1) * 100
     }
 
-    // Calculate Memory usage
-    let memUsage = data.memory_stats.usage
-    let memAvail = data.memory_stats.limit
-
+    const memory = data.memory_stats || {}
     let memUsagePercent = 0
-    if ((memUsage !== undefined && memAvail !== undefined) && memAvail !== 0) {
-      memUsagePercent = memUsage / memAvail * 100
+    if (Number.isFinite(memory.usage) && memory.limit > 0) {
+      memUsagePercent = memory.usage / memory.limit * 100
     }
 
     this.widget.setData({
       titles: ['CPU', 'Memory'],
       data: [
-        Math.round(Number(cpuUsagePercent)),
-        Math.round(Number(memUsagePercent))
+        Math.round(cpuUsagePercent),
+        Math.round(memUsagePercent)
       ]
     })
 
