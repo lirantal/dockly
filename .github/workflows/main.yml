@@ -23,8 +23,8 @@ jobs:
         run: bash "${{ github.workspace }}/.github/scripts/setup-npm.sh"
       - name: install dependencies
         run: npm ci
-      - name: check lint
-        run: npm run lint
+      - name: Run lint and tests
+        run: npm test
 
   release:
     name: Semantic release
