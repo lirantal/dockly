@@ -32,6 +32,16 @@ test('accepts a previous container CPU counter of zero', () => {
   checkUpdate({ cpu_stats: cpu, precpu_stats: idle, memory_stats: memory }, [20, 25])
 })
 
-test('renders zero for a zero system delta or memory limit', () => {
-  checkUpdate({ cpu_stats: cpu, precpu_stats: cpu, memory_stats: { usage: 1, limit: 0 } }, [0, 0])
+test('accepts a previous system CPU counter of zero', () => {
+  const first = { ...previous, system_cpu_usage: 0 }
+  checkUpdate({ cpu_stats: cpu, precpu_stats: first, memory_stats: memory }, [5, 25])
+})
+
+test('renders memory when the system counter has not advanced', () => {
+  const unchanged = { ...previous, system_cpu_usage: cpu.system_cpu_usage }
+  checkUpdate({ cpu_stats: cpu, precpu_stats: unchanged, memory_stats: memory }, [0, 25])
+})
+
+test('renders CPU when the memory limit is zero', () => {
+  checkUpdate({ cpu_stats: cpu, precpu_stats: previous, memory_stats: { usage: 1, limit: 0 } }, [10, 0])
 })

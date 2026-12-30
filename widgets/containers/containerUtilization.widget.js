@@ -54,8 +54,9 @@ class myWidget extends baseWidget() {
     const previousUsage = previous.cpu_usage && previous.cpu_usage.total_usage
     const systemUsageDelta = cpu.system_cpu_usage - previous.system_cpu_usage
     let cpuUsagePercent = 0
-    if (previous.system_cpu_usage > 0 && systemUsageDelta > 0 &&
-      Number.isFinite(currentUsage) && Number.isFinite(previousUsage) && currentUsage > previousUsage) {
+    if (Number.isFinite(previous.system_cpu_usage) && Number.isFinite(cpu.system_cpu_usage) &&
+      Number.isFinite(currentUsage) && Number.isFinite(previousUsage) &&
+      systemUsageDelta > 0 && currentUsage > previousUsage) {
       cpuUsagePercent = (currentUsage - previousUsage) / systemUsageDelta * (cpu.online_cpus || 1) * 100
     }
 
