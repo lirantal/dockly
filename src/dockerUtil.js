@@ -19,10 +19,13 @@ class Util {
     this.dockerCon = new DockerLib(dockerlibConfig)
 
     if (config.containerFilters) {
-      this.containerFilters = JSON.stringify(config.containerFilters.split('&').reduce((carry, e) => {
-        let [left, right] = e.split('=')
-        right = right.split(',')
-        carry[left] = right
+      this.containerFilters = JSON.stringify(config.containerFilters.split('&').reduce((carry, filter) => {
+        const separator = filter.indexOf('=')
+        if (separator <= 0) {
+          throw new Error('Invalid container filter: expected key=value')
+        }
+        const key = filter.slice(0, separator)
+        carry[key] = filter.slice(separator + 1).split(',')
         return carry
       }, {}))
     } else {
