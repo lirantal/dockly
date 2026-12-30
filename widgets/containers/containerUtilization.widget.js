@@ -57,7 +57,9 @@ class myWidget extends baseWidget() {
     if (Number.isFinite(previous.system_cpu_usage) && Number.isFinite(cpu.system_cpu_usage) &&
       Number.isFinite(currentUsage) && Number.isFinite(previousUsage) &&
       systemUsageDelta > 0 && currentUsage > previousUsage) {
-      cpuUsagePercent = (currentUsage - previousUsage) / systemUsageDelta * (cpu.online_cpus || 1) * 100
+      const perCpu = cpu.cpu_usage.percpu_usage
+      const cpuCount = cpu.online_cpus || (Array.isArray(perCpu) && perCpu.length) || 1
+      cpuUsagePercent = (currentUsage - previousUsage) / systemUsageDelta * cpuCount * 100
     }
 
     const memory = data.memory_stats || {}
