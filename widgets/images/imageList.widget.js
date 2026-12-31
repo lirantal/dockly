@@ -53,12 +53,18 @@ class myWidget extends ListWidget {
 
     if (images) {
       images.forEach((image) => {
-        const getTag = (tag, part) => (tag && tag.length) ? tag[0].split(':')[part] : 'none'
+        // A digest can refer to a different repository than the first tag.
+        const tagged = image.RepoTags && image.RepoTags[0]
+        const digest = image.RepoDigests && image.RepoDigests[0]
+        const reference = tagged || (digest && digest.split('@')[0]) || 'none'
+        // Colons before the last slash belong to the registry (port or IPv6).
+        const colon = reference.lastIndexOf(':')
+        const hasTag = colon > reference.lastIndexOf('/')
 
         imageList.push([
           image.Id.substring(7, 12),
-          (image.RepoDigests && image.RepoDigests.length) ? image.RepoDigests[0].split('@')[0] : getTag(image['RepoTags'], 0),
-          getTag(image.RepoTags, 1),
+          hasTag ? reference.slice(0, colon) : reference,
+          hasTag ? reference.slice(colon + 1) : 'none',
           this.timeDifference(image.Created),
           this.formatBytes(image.Size)
         ])
